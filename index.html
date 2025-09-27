@@ -1,0 +1,152 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slime Adventures RE — Skill Compendium</title>
+<style>
+  :root { --bg:#0b0f14; --surface:#121822; --muted:#9bb0ca; --text:#e6eef8; --accent:#7bdcff; --chip:#1b2431; --chip-border:#293446; }
+  *{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans'}
+  header{padding:28px 20px 12px;background:linear-gradient(180deg,#101624 0%,#0b0f14 100%);border-bottom:1px solid #1d2633;position:sticky;top:0;z-index:10}
+  .wrap{max-width:1100px;margin:0 auto}h1{margin:0 0 8px;font-size:clamp(22px,3.5vw,34px)}.sub{color:var(--muted);font-size:14px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  input[type=search]{flex:1 1 320px;padding:12px 14px;border-radius:12px;border:1px solid #1f2a3b;background:var(--surface);color:var(--text)}
+  button{padding:10px 12px;border-radius:12px;border:1px solid var(--chip-border);background:var(--chip);color:var(--text);cursor:pointer;font-size:14px}
+  button:hover{border-color:#3a4b63}main{padding:26px 20px 60px}
+  section.category{border:1px solid #1d2633;background:#0e141d;border-radius:16px;margin:14px 0}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer}
+  .count{color:var(--muted);font-size:13px}.items{padding:4px 14px 14px;display:block}
+  .pill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+  .pill{padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid #1f2a3b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 16px 12px;color:var(--muted);font-size:13px}
+  .badge{background:#162233;color:var(--accent);padding:2px 8px;border-radius:999px;border:1px solid #25405a}
+  .footer{color:var(--muted);text-align:center;padding:24px 12px;border-top:1px solid #1d2633}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Slime Adventures RE — Skill Compendium</h1>
+    <div class="sub">All skills from Tensura & Mysticism in one place. Fully client-side, searchable, offline‑friendly.</div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search skills… (e.g., Sephirot, Lightning, Nullification)" />
+      <button id="expandAll">Expand all</button>
+      <button id="collapseAll">Collapse all</button>
+      <button id="exportCSV">Export CSV</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="stats" class="meta"></div>
+  <div id="container"></div>
+</main>
+
+<footer class="footer">Drop this folder on GitHub Pages / Netlify / any static host.</footer>
+
+<script>
+const DATA = {"Ultimate Skills": {"All": ["Adephaga", "Amaterasu", "Ame-no-Uzume-no-Mikoto", "Antaeus", "Antevorta", "Antithesis", "Apollo", "Asmodeus", "Beelzebub", "Belphegor", "Bushyasta", "Dionysus", "Galileo", "Gilgamesh", "Hades", "Heracles", "Ignis", "Invictus", "Laverna", "Mephisto", "Oizys", "Pernida", "Sandalphon", "Sariel", "Satanael", "Sephirot", "Susano\u2019o", "Takemikazuchi", "Tsukuyomi", "Uriel", "Viciel", "Xezbeth"]}, "Unique Skills": {"Mysticism": ["Captivator", "Compulsor", "Constant", "Crasher", "Cultivator", "Dreamer", "Engineer", "Gardener", "Gatekeeper", "Hidden Ruler", "Inverse", "Melancholy", "Plunderer", "Repeater", "Spiritualist", "Stagnator", "The Balance", "The World", "Vainglory", "Victorious Harbinger"], "Tensura": ["Absolute Severance", "Berserk", "Berserker", "Bewilder", "Chef", "Chosen One", "Commander", "Cook", "Creator", "Degenerate", "Divine Berserker", "Engorger", "Envy", "Falsifier", "Fighter", "Fusionist", "Gluttony", "Godly Craftsman", "Gourmand", "Gourmet", "Great Sage", "Greed", "Guardian", "Healer", "Infinity Prison", "Lust", "Martial Master", "Mathematician", "Merciless", "Murderer", "Musician", "Observer", "Oppressor", "Predator", "Pride", "Reaper", "Reflector", "Researcher", "Reverser", "Royal Beast", "Seer", "Severer", "Shadow Striker", "Sloth", "Sniper", "Spearhead", "Starved", "Suppressor", "Survivor", "Thrower", "Traveler", "Tuner", "Unyielding", "Usurper", "Villain", "Wrath"]}, "Extra Skills": {"Mysticism": ["Cryogenic Cessation", "Darkness Domination", "Darkness Manipulation", "Ice Domination", "Ice Manipulation", "Light & Heat Domination", "Light Domination", "Light Manipulation", "Mana Manipulation", "Profaned Prominence", "Water & Thunder Domination"], "Tensura": ["All Seeing Eye", "Analytical Appraisal", "Black Flame", "Black Lightning", "Body Double", "Chant Annulment", "Danger Sense", "Demon Lord Haki", "Earth Domination", "Earth Manipulation", "Flame Domination", "Flame Manipulation", "Godwolf Sense", "Gravity Domination", "Gravity Manipulation", "Haki", "Heat Wave", "Heavenly Eye", "Hero Haki", "Infinite Regeneration", "Lightning Domination", "Lightning Manipulation", "Magic Aura", "Magic Darkness Transform", "Magic Earth Transform", "Magic Flame Transform", "Magic Jamming", "Magic Light Transform", "Magic Sense", "Magic Space Transform", "Magic Water Transform", "Magic Wind Transform", "Majesty", "Molecular Manipulation", "Mortal Fear", "Multilayer Barrier", "Sacred Haki", "Sage", "Sense Heat Source", "Sense Soundwave", "Shadow Motion", "Snake Eye", "Sound Domination", "Sound Manipulation", "Spatial Domination", "Spatial Manipulation", "Spatial Motion", "Steel Strength", "Sticky Steel Thread", "Strengthen Body", "Thought Acceleration", "Ultra-Instinct", "Ultraspeed Regeneration", "Universal Perception", "Water Domination", "Water Manipulation", "Weather Domination", "Weather Manipulation", "Wind Domination", "Wind Manipulation"]}, "Intrinsic Skills": {"Mysticism": ["Burrow", "Command Undead", "Contract", "Corrosion Transform", "Corruption", "Discharge", "Dissonance", "Exoskeleton", "Hell Gate", "Hell Hall", "Lethal Poison", "Lightning Mode", "Magisteel Body", "Paralysis Transform", "Poison Transform", "Spark", "Summon Wasp"], "Tensura": ["Absorb & Dissolve", "Beast Transformation", "Blood Mist", "Body Armor", "Charm", "Darkness Transform", "Divine Ki Release", "Dragon Ear", "Dragon Eye", "Dragon Mode", "Dragon Skin", "Drain", "Earth Transform", "Eye of Truth", "Flame Breath", "Flame Transform", "Light Transform", "Ogre Berserker", "Paralyzing Breath", "Poisonous Breath", "Possession", "Scale Armor", "Space Transform", "Thunder Breath", "Ultrasonic Wave", "Unpredictability", "Water Breathing", "Water Transform", "Wind Transform"]}, "Resistance Skills": {"All": ["Abnormal Condition Nullification", "Abnormal Condition Resistance", "Cold Nullification", "Cold Resistance", "Corrosion Nullification", "Corrosion Resistance", "Darkness Attack Nullification", "Darkness Attack Resistance", "Earth Attack Nullification", "Earth Attack Resistance", "Electricity Nullification", "Electricity Resistance", "Flame Attack Nullification", "Flame Attack Resistance", "Gravity Attack Nullification", "Gravity Attack Resistance", "Heat Nullification", "Heat Resistance", "Holy Attack Nullification", "Holy Attack Resistance", "Light Attack Nullification", "Light Attack Resistance", "Magic Nullification", "Magic Resistance", "Pain Nullification", "Pain Resistance", "Paralysis Nullification", "Paralysis Resistance", "Physical Attack Nullification", "Physical Attack Resistance", "Pierce Nullification", "Pierce Resistance", "Poison Nullification", "Poison Resistance", "Spatial Attack Nullification", "Spatial Attack Resistance", "Spiritual Attack Nullification", "Spiritual Attack Resistance", "Thermal Fluctuation Nullification", "Thermal Fluctuation Resistance", "Water Attack Nullification", "Water Attack Resistance", "Wind Attack Nullification", "Wind Attack Resistance"]}};
+
+function countAll() {
+  const s = {
+    u: DATA["Ultimate Skills"]["All"].length,
+    uq: DATA["Unique Skills"]["Mysticism"].length + DATA["Unique Skills"]["Tensura"].length,
+    x: DATA["Extra Skills"]["Mysticism"].length + DATA["Extra Skills"]["Tensura"].length,
+    i: DATA["Intrinsic Skills"]["Mysticism"].length + DATA["Intrinsic Skills"]["Tensura"].length,
+    r: DATA["Resistance Skills"]["All"].length
+  };
+  s.t = s.u + s.uq + s.x + s.i + s.r;
+  return s;
+}
+
+function pill(name){ const d=document.createElement('div'); d.className='pill skill-item'; d.textContent=name; return d; }
+function grid(list){ const g=document.createElement('div'); g.className='pill-grid'; list.forEach(n=>g.appendChild(pill(n))); return g; }
+function label(txt){ const m=document.createElement('div'); m.className='meta'; m.innerHTML='<span class="badge">'+txt+'</span>'; return m; }
+
+function render() {
+  const root = document.getElementById('container'); root.innerHTML='';
+  const sections = [
+    ["Ultimate Skills", DATA["Ultimate Skills"]],
+    ["Unique Skills", DATA["Unique Skills"]],
+    ["Extra Skills", DATA["Extra Skills"]],
+    ["Intrinsic Skills", DATA["Intrinsic Skills"]],
+    ["Resistance Skills", DATA["Resistance Skills"]],
+  ];
+
+  for (const [title, obj] of sections) {
+    const sec = document.createElement('section'); sec.className='category';
+    const head = document.createElement('div'); head.className='cat-head';
+    const h = document.createElement('div'); h.textContent = title; head.appendChild(h);
+    const cnt = document.createElement('div'); cnt.className='count'; head.appendChild(cnt);
+    const items = document.createElement('div'); items.className='items';
+
+    let total=0;
+    if (title === "Unique Skills" || title === "Extra Skills" || title === "Intrinsic Skills") {
+      for (const sub in obj) { total += obj[sub].length; items.appendChild(label(sub)); items.appendChild(grid(obj[sub])); }
+    } else {
+      const sub = Object.keys(obj)[0]; total = obj[sub].length; items.appendChild(label(sub)); items.appendChild(grid(obj[sub]));
+    }
+    cnt.textContent = total + " items";
+
+    head.addEventListener('click', () => items.classList.toggle('hidden'));
+    sec.appendChild(head); sec.appendChild(items); root.appendChild(sec);
+  }
+
+  const s = countAll();
+  document.getElementById('stats').innerHTML =
+    '<span class="badge">Ultimate: '+s.u+'</span> ' +
+    '<span class="badge">Unique: '+s.uq+'</span> ' +
+    '<span class="badge">Extra: '+s.x+'</span> ' +
+    '<span class="badge">Intrinsic: '+s.i+'</span> ' +
+    '<span class="badge">Resistance: '+s.r+'</span> ' +
+    '<span class="badge">Total: '+s.t+'</span>';
+}
+
+function filter(query) {
+  const q = query.trim().toLowerCase();
+  const sections = document.querySelectorAll('.category');
+  sections.forEach(sec => {
+    const pills = sec.querySelectorAll('.skill-item');
+    let visible = 0;
+    pills.forEach(p => {
+      const ok = !q || p.textContent.toLowerCase().includes(q);
+      p.style.display = ok ? 'block' : 'none';
+      if (ok) visible++;
+    });
+    // hide whole section if none visible
+    sec.style.display = (visible > 0) ? '' : 'none';
+    // update header count
+    const countLabel = sec.querySelector('.count');
+    countLabel.textContent = visible + " items";
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  render();
+  const input = document.getElementById('searchInput');
+  input.addEventListener('input', () => filter(input.value));
+  document.getElementById('expandAll').addEventListener('click', () => {
+    document.querySelectorAll('.items').forEach(n=>n.classList.remove('hidden'));
+  });
+  document.getElementById('collapseAll').addEventListener('click', () => {
+    document.querySelectorAll('.items').forEach(n=>n.classList.add('hidden'));
+  });
+  document.getElementById('exportCSV').addEventListener('click', () => {
+    const rows=[];
+    for (const [cat,obj] of Object.entries(DATA)) {
+      for (const [sub,arr] of Object.entries(obj)) {
+        for (const name of arr) rows.push([cat,sub,name]);
+      }
+    }
+    const header = "Category,Subset,Name\n";
+    const csv = header + rows.map(r => r.map(x => '"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='slime-skills.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+});
+</script>
+</body>
+</html>
